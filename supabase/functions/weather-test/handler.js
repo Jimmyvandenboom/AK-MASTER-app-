@@ -1,4 +1,4 @@
-import { goals, questions } from './content.js';
+import { goals, questions, questionsForAttempt } from './content.js';
 import { answered, cleanAnswer, homeworkQuestions, outcomes, present, score, selectHomework, summarize } from './logic.js';
 
 const headers = {
@@ -21,7 +21,7 @@ function learnerView(student, assignment, row) {
   return {
     className: student.className, firstName: student.firstName, available: Boolean(assignment), demo: student.classId === null, goals,
     attempt: row ? { ...row, ...summarize(row) } : null,
-    questions: row ? present(questions, row.submitted) : [],
+    questions: row ? present(questionsForAttempt(row), row.submitted) : [],
     homework: row?.submitted ? present(homeworkQuestions(row.homework_ids), row.homework_submitted) : [],
   };
 }
@@ -115,7 +115,7 @@ export function makeHandler(store) {
             patch = { homework_answers: { ...row.homework_answers, [q.id]: cleanAnswer(q, body.value) } };
           } else {
             const improvement = typeof body.improvement === 'string' ? body.improvement.trim().slice(0, 2500) : '';
-            const question = find(questions, body.improvementQuestion);
+            const question = find(questionsForAttempt(row), body.improvementQuestion);
             if (!improvement) throw fail(400, 'Schrijf eerst op hoe je één antwoord verbetert.');
             patch = { homework_submitted: now(), homework_marks: grade(items, row.homework_answers), improvement, improvement_question: question.id };
           }

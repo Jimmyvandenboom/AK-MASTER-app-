@@ -1,4 +1,4 @@
-import { extension, goals, homework, questions } from './content.js';
+import { extension, goals, homework, questions, questionsForAttempt } from './content.js';
 
 const normalize = value => String(value ?? '').trim().toLowerCase().replace(/\s+/gu, ' ');
 export const answered = value => Array.isArray(value) ? value.some(answered) : Boolean(normalize(value));
@@ -53,14 +53,15 @@ export function present(items, marks) {
 }
 
 export function summarize(row) {
+  const items = questionsForAttempt(row);
   const marks = Object.values(row.marks);
   return {
-    answered: questions.filter(q => answered(row.answers[q.id])).length,
+    answered: items.filter(q => answered(row.answers[q.id])).length,
     pending: marks.filter(mark => mark === null).length,
     points: marks.reduce((sum, mark) => sum + (mark ?? 0), 0),
-    maximum: maxPoints(questions),
-    automaticPoints: questions.filter(q => q.type !== 'open').reduce((sum, q) => sum + (row.marks[q.id] ?? 0), 0),
-    automaticMaximum: maxPoints(questions.filter(q => q.type !== 'open')),
+    maximum: maxPoints(items),
+    automaticPoints: items.filter(q => q.type !== 'open').reduce((sum, q) => sum + (row.marks[q.id] ?? 0), 0),
+    automaticMaximum: maxPoints(items.filter(q => q.type !== 'open')),
   };
 }
 

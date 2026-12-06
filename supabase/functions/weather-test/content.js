@@ -22,7 +22,14 @@ const ce = (question, number, pages, sources) => ({
 export const questions = [
   { id: 'w1', goal: 'weather', text: 'Noem vier weerelementen.', type: 'elements', points: 4, accepted: ['temperatuur', 'neerslag', 'wind', 'luchtdruk', 'bewolking'], answer: 'Vier verschillende uit temperatuur, neerslag, wind, luchtdruk en bewolking.', feedback: 'Een weerelement kun je meten of waarnemen. Regen en sneeuw horen allebei bij neerslag. Een dubbel begrip telt één keer.' },
   choice('w2', 'weather', 'Vanmiddag regent het in Den Haag. Gaat dit over het weer of over het klimaat?', ['Het klimaat', 'Het weer'], 1, 'Vanmiddag gaat over de toestand van de lucht op één plaats en een kort moment.'),
-  input('w3', 'weather', 'Hoeveel jaar gebruikt men doorgaans voor een klimaatnormaal?', ['30', '30 jaar', 'dertig', 'dertig jaar'], 'Een klimaatnormaal gebruikt een periode van dertig jaar. Een week of seizoen zegt vooral iets over het weer in die periode.'),
+  choice('w3-context', 'weather',
+    'In januari is het in Vlissingen gemiddeld 5 °C en in Groningen gemiddeld 3 °C, gemeten over dezelfde dertig jaar. Op 12 januari om 14.00 uur is het in Groningen 9 °C en in Vlissingen 6 °C. Welke conclusie kun je trekken?',
+    [
+      'Groningen heeft warmere januarimaanden, want daar is de temperatuur op 12 januari het hoogst.',
+      'Vlissingen heeft warmere januarimaanden, dus in Groningen moet de temperatuurmeting van die middag fout zijn.',
+      'Vlissingen heeft gemiddeld warmere januarimaanden, maar op dat meetmoment is Groningen warmer.',
+      'Het verschil tussen beide steden is in januari gemiddeld 3 °C, want 9 min 6 is 3.',
+    ], 2, 'Vergelijk 5 °C met 3 °C voor het klimaat en 9 °C met 6 °C voor het weer op dat moment. Een afzonderlijke meting kan afwijken van het langjarig gemiddelde.'),
   choice('w4', 'temperature', 'Welke zonnestralen verwarmen hetzelfde stuk aardoppervlak het sterkst?', ['Stralen die schuin invallen', 'Stralen die bijna loodrecht invallen', 'De invalshoek maakt geen verschil'], 1, 'Bij een hoge zonnestand valt dezelfde hoeveelheid energie op een kleiner oppervlak.'),
   input('w5', 'pressure', 'Hoe heet een lijn die plaatsen met gelijke luchtdruk verbindt?', ['isobaar', 'isobaren'], 'Een isobaar verbindt gelijke luchtdruk. Een isotherm verbindt gelijke temperatuur.'),
   input('w6', 'rain', 'Hoe heet de overgang van waterdamp naar vloeibare druppels?', ['condensatie', 'condenseren'], 'Wolkdruppels ontstaan door condensatie. Verdamping is de omgekeerde overgang.'),
@@ -41,6 +48,15 @@ export const questions = [
   ce(choice('w19', 'charts', 'Koppel elke Spaanse stad aan de juiste klimaatgrafiek. De volgorde in elk antwoord is Córdoba, Murcia, Santander.', ['P, Q, R', 'P, R, Q', 'Q, P, R', 'Q, R, P'], 3, 'Santander ligt aan de noordkust en past bij de nattere grafiek P. Murcia ligt in het drogere zuidoosten en hoort bij R. Córdoba hoort bij Q.'), 5, [4], 'Bron 4 en 5 · Spanje en Portugal en klimaatgrafieken'),
   ce(choice('w20', 'temperature', 'Nome heeft een landklimaat en Barrow een toendraklimaat. Welke van de drie klimaatfactoren verklaart het verschil volgens de bronnen?', ['Geen van de drie', 'Alleen afstand tot zee', 'Hoogteligging en afstand tot zee', 'Alleen breedteligging', 'Breedteligging en afstand tot zee', 'Alle drie'], 3, 'Beide plaatsen liggen laag en aan zee. Barrow ligt verder naar het noorden, waar de zon gemiddeld lager staat.'), 10, [10], 'Bron 11 en 12 · Alaska en klimaatgrafieken'),
 ];
+
+// Previously submitted attempts retain the question their score was based on.
+const previousQuestionThree = input('w3', 'weather', 'Hoeveel jaar gebruikt men doorgaans voor een klimaatnormaal?', ['30', '30 jaar', 'dertig', 'dertig jaar'], 'Een klimaatnormaal gebruikt een periode van dertig jaar. Een week of seizoen zegt vooral iets over het weer in die periode.');
+export function questionsForAttempt(row) {
+  if (row.submitted && Object.hasOwn(row.marks, 'w3')) {
+    return questions.map(q => q.id === 'w3-context' ? previousQuestionThree : q);
+  }
+  return questions;
+}
 
 const variants = {
   weather: [

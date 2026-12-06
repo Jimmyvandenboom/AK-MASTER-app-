@@ -42,3 +42,19 @@ test('de noemer telt leerlingen die minimaal één doelvraag beantwoordden', () 
   ];
   assert.deepEqual(outcomes(rows).find(row => row.id === 'rain'), { id: 'rain', label: goals.rain, practiced: 2, struggled: 1 });
 });
+
+test('vraag 3 vraagt om toepassing en oude antwoorden gelden alleen voor afgeronde pogingen', async () => {
+  const { questionsForAttempt } = await import('../supabase/functions/weather-test/content.js');
+  const { summarize } = await import('../supabase/functions/weather-test/logic.js');
+  const row = { submitted: null, answers: { w3: '30' }, marks: {} };
+  const question = questionsForAttempt(row)[2];
+  assert.equal(question.id, 'w3-context');
+  assert.equal(summarize(row).answered, 0);
+  assert.equal(score(question, '30'), 0);
+  assert.equal(score(question, question.options[2]), 1);
+
+  const submitted = { ...row, submitted: '2026-12-06', marks: { w3: 1 } };
+  assert.equal(questionsForAttempt(submitted)[2].id, 'w3');
+  assert.equal(summarize(submitted).answered, 1);
+  assert.equal(summarize(submitted).automaticPoints, 1);
+});
