@@ -111,8 +111,8 @@ export default function Source({ question }) {
       {question.feedback && <a href={`${correction}#page=5`} target="_blank" rel="noreferrer">Officieel correctievoorschrift ↗</a>}
     </> : <>
       <OwnSource source={question.source}/>
-      <button type="button" className="weer-light" onClick={() => dialog.current.showModal()}>Vergroot bron</button>
-      <dialog ref={dialog} aria-label={title}><form method="dialog"><button autoFocus>Sluiten</button></form>
+      <button type="button" className="secondary weer-light" onClick={() => dialog.current.showModal()}>Vergroot bron</button>
+      <dialog ref={dialog} aria-label={title}><form method="dialog"><button className="secondary" autoFocus>Sluiten</button></form>
         <h3>{title}</h3><OwnSource source={question.source}/>
       </dialog>
     </>}
