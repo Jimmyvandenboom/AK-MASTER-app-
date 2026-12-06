@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
+import { gradeOpenAnswer } from '../exam-quest/open-review.js';
 import { makeHandler } from './handler.js';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
@@ -35,6 +36,14 @@ function read(student: string, classId: string | null) {
 }
 
 Deno.serve(makeHandler({
+  async review(question: any, answer: string) {
+    const key = Deno.env.get('OPENAI_API_KEY');
+    if (!key) return null;
+    return await gradeOpenAnswer({
+      key, question: question.text, answer, maxPoints: question.points,
+      rubric: [question.answer, ...question.criteria].join('\n'),
+    });
+  },
   async enroll(name: string, classCode: string | null) {
     let classId = null;
     if (classCode !== null) {

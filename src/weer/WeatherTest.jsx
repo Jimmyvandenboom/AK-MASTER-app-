@@ -201,6 +201,7 @@ function Exercise({ data, isHomework, call, onExit }) {
 function Review({ questions, attempt, homework = false, demo = false }) {
   const answers = homework ? attempt.homework_answers : attempt.answers;
   const marks = homework ? attempt.homework_marks : attempt.marks;
+  const reviews = homework ? {} : attempt.ai_reviews ?? {};
   return <section className="panel weer-card">
     <h2>{homework ? 'Huiswerk terugkijken' : 'Toets terugkijken'}</h2>
     {questions.map((q, i) => <details className="weer-review" key={q.id}>
@@ -212,6 +213,7 @@ function Review({ questions, attempt, homework = false, demo = false }) {
           <p><strong>Jouw antwoord</strong><br/>{display(answers[q.id])}</p>
           <p><strong>{q.type === 'open' ? 'Modelantwoord' : 'Juiste antwoord'}</strong><br/>{display(q.answer)}</p>
           {q.statements && <ol>{q.statements.map((statement, j) => <li key={statement}>{statement} <strong>{q.answer[j]}</strong></li>)}</ol>}
+          {reviews[q.id] && <p><strong>Feedback van AI</strong><br/>{reviews[q.id].feedback}<br/>{reviews[q.id].nextStep}</p>}
           {marks[q.id] !== q.points && <p><strong>Zo pak je het aan</strong><br/>{q.feedback}</p>}
         </div>
       </div>
@@ -281,7 +283,7 @@ function Student({ demo }) {
       <section className="panel weer-card">
         <h2>{demo ? 'Resultaat proefronde' : attempt.pending ? 'Voorlopig resultaat' : 'Definitief resultaat'}</h2>
         <p>Automatisch nagekeken <strong>{attempt.automaticPoints} / {attempt.automaticMaximum} punten</strong></p>
-        {demo ? <p>Vergelijk open antwoorden zelf met het modelantwoord onderaan.</p> : <p>Totaal <strong>{attempt.points} / {attempt.maximum} punten</strong>{attempt.pending > 0 && ` · ${attempt.pending} open ${attempt.pending === 1 ? 'antwoord wacht' : 'antwoorden wachten'} op beoordeling`}</p>}
+        {demo ? <p>Bekijk de feedback en modelantwoorden onderaan.</p> : <p>Totaal <strong>{attempt.points} / {attempt.maximum} punten</strong>{attempt.pending > 0 && ` · ${attempt.pending} open ${attempt.pending === 1 ? 'antwoord wacht' : 'antwoorden wachten'} op beoordeling`}</p>}
         {demo ? <button className="secondary weer-light" disabled={busy} onClick={() => enroll('demo')}>Start nieuwe proefronde</button>
           : <button className="secondary weer-light" disabled={busy} onClick={() => run('view')}>Vernieuw score</button>}
       </section>
@@ -392,6 +394,7 @@ function Teacher() {
             }}>
               <h3>{q.text}</h3><p><strong>Leerlingantwoord</strong><br/>{display(attempt.answers[q.id])}</p>
               <p><strong>Modelantwoord</strong><br/>{q.answer}</p>
+              {attempt.ai_reviews?.[q.id] && <p><strong>AI-beoordeling · {attempt.ai_reviews[q.id].points}/{q.points} punten</strong><br/>{attempt.ai_reviews[q.id].feedback}</p>}
               <ul>{q.criteria.map(rule => <li key={rule}>{rule}</li>)}</ul>
               <label>Punten voor dit antwoord<select key={attempt.marks[q.id]} name="points" defaultValue={attempt.marks[q.id] ?? ''} required>
                 <option value="">Kies punten</option>{Array.from({length:q.points+1}, (_, n) => <option key={n}>{n}</option>)}

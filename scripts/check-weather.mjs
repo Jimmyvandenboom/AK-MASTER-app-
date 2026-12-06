@@ -13,6 +13,9 @@ let owner = '';
 const rows = new Map();
 const demoStudent = { id: 'demo', classId: null, firstName: 'Testleerling', className: 'Proefstand', token: 'd'.repeat(48) };
 const handler = makeHandler({
+  review: (question, answer) => answer === 'De stralen vallen schuiner.' && ({
+    points: 1, feedback: 'Je legt de invalshoek goed uit.', nextStep: 'Noem ook het grotere oppervlak.',
+  }),
   enroll: (name, code) => code === null ? demoStudent.token : code === 'KLAS4' && owner && students.find(s => s.firstName === name)?.token,
   student: token => [...students, demoStudent].find(student => student.token === token),
   teacher: jwt => ({ 'teacher-session': 'teacher', 'other-session': 'other' })[jwt],
@@ -111,6 +114,14 @@ try {
   await learner.getByText('2 van 20 beantwoord', { exact: true }).waitFor();
   await question(learner, 1);
   assert.equal(await learner.getByLabel('Weerelement 3').inputValue(), 'neerslag');
+  await question(learner, 9);
+  const isobars = learner.getByRole('img', { name: /Schematische weerkaart/ });
+  await isobars.waitFor();
+  for (const pressure of [1032, 1028, 1024, 1020, 1016, 1012, 1008, 1004]) {
+    assert.equal(await isobars.getByText(String(pressure), { exact: true }).count(), 1);
+  }
+  await question(learner, 13);
+  await learner.getByRole('img', { name: /Doorsnede van de luchtcirculatie/ }).waitFor();
   await question(learner, 8);
   await learner.getByLabel('Jouw antwoord').fill('De stralen vallen schuiner in en dezelfde energie is over meer vierkante meters verdeeld.');
   await button(learner, 'Vergroot bron').focus();
@@ -160,7 +171,7 @@ try {
   await button(mobile, 'Vergroot bron').click();
   await mobile.getByRole('dialog').waitFor();
   await button(mobile, 'Sluiten').click();
-  await mobile.getByRole('radio', { name: 'Oostdorp', exact: true }).check();
+  await mobile.getByRole('radio', { name: 'Frontale neerslag', exact: true }).check();
   await button(mobile, 'Volgende').click();
 
   for (const student of students.slice(1)) {
@@ -194,6 +205,9 @@ try {
   await button(demo, 'Naar inleveren').click();
   await button(demo, 'Lever toets in').click();
   await demo.getByRole('heading', { name: 'Resultaat proefronde' }).waitFor();
+  assert.equal(rows.get(demoStudent.id).marks.w8, 1);
+  await demo.locator('summary').filter({ hasText: 'Vraag 8 · 1 / 2 punten' }).click();
+  await demo.getByText('Feedback van AI', { exact: true }).waitFor();
   const classView = await invoke('dashboard', { classId: '4tl' }, 'teacher-session');
   assert.ok((await classView.json()).students.every(student => student.id !== demoStudent.id));
   await demo.getByRole('link', { name: 'Naar de klastoets' }).click();

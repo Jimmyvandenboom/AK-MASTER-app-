@@ -19,14 +19,63 @@ function Diagram({ title, children }) {
 }
 
 function Mountain({ east }) {
-  return <Diagram title={titles[east ? 'mountainEast' : 'mountain']}>
-    <path d="M0 193H80L155 160L242 51L300 125L398 193H480V235H0Z" fill="#a0baa1"/>
-    <path d={east ? 'M410 188H480V235H410Z' : 'M0 188H76V235H0Z'} fill="#87cbd1"/>
-    <text x="35" y="215" textAnchor="middle">{east ? 'West' : 'Zee'}</text>
-    <text x="435" y="215" textAnchor="middle">{east ? 'Zee' : 'Oost'}</text>
-    <text x="100" y="178" textAnchor="middle">Westdorp</text><text x="370" y="178" textAnchor="middle">Oostdorp</text>
-    <text x="240" y="31" textAnchor="middle">{east ? '← wind uit het oosten' : 'wind uit het westen →'}</text>
-    <path d={east ? 'M456 115H350L265 49L310 58 M265 49L281 81' : 'M24 115H130L215 49L170 58 M215 49L199 81'} fill="none" stroke="#17636c" strokeWidth="4"/>
+  const title = east ? 'Vochtige lucht stroomt vanuit het oosten tegen de oosthelling omhoog. Aan de westkant daalt de lucht.'
+    : 'Vochtige lucht stroomt vanuit het westen tegen de westhelling omhoog. Aan de oostkant daalt de lucht.';
+  return <Diagram title={title}>
+    <g transform={east ? 'translate(480 0) scale(-1 1)' : undefined}>
+      <path d="M66 188H100L153 163L239 61L305 127L402 188H480V235H66Z" fill="#adc4a6" stroke="#698a69" strokeWidth="2"/>
+      <path d="M0 188H72V235H0Z" fill="#87cbd1"/>
+      <path d="M4 197q8-5 16 0t16 0t16 0t16 0" fill="none" stroke="#337e89" strokeWidth="2"/>
+      <path d="M25 121H101Q122 121 142 101L211 42M193 46L211 42L205 59" fill="none" stroke="#126570" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M262 48Q306 95 372 136L396 144M382 130L396 144L377 148" fill="none" stroke="#126570" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M106 82a11 11 0 0 1 11-11 17 17 0 0 1 32-1 12 12 0 0 1-1 24h-33a11 11 0 0 1-9-12Z" fill="#fff" stroke="#567e87" strokeWidth="2"/>
+      <path d="M117 102l-5 9m18-9l-5 9m18-9l-5 9" stroke="#287ea0" strokeWidth="2.5" strokeLinecap="round"/>
+    </g>
+    <g textAnchor="middle" fontSize="18" fontWeight="700">
+      <text x="240" y="24">{east ? 'Vochtige lucht uit het oosten' : 'Vochtige lucht uit het westen'}</text>
+      <text x={east ? 444 : 35} y="222">Zee</text>
+      <text x="106" y="177">Westdorp</text><text x="375" y="177">Oostdorp</text>
+    </g>
+    <text x="14" y="25" fontSize="16">W</text><text x="452" y="25" fontSize="16">O</text>
+  </Diagram>;
+}
+
+function Isobars() {
+  const lines = [75, 101, 123, 145, 167, 229, 307, 387];
+  return <Diagram title="Schematische weerkaart. P ligt tussen de isobaren van 1024 en 1020 hPa. Q ligt tussen die van 1008 en 1004 hPa. Op deze kaart is de afstand tussen die twee lijnen bij P kleiner dan bij Q.">
+    <path d="M0 153C85 137 112 102 172 82S296 63 480 74V166H0Z" fill="#d2e2cc" stroke="#a2b99a" strokeWidth="1.5"/>
+    <path d="M0 166H480V235H0Z" fill="#f3f8f6"/>
+    {lines.map(x => <path key={x} d={`M${x} 23 Q${x+52} 94 ${x} 166`} fill="none" stroke="#2f737b" strokeWidth="2.5"/>)}
+    {lines.map((x, i) => <g key={x}>
+      <path d={`M${x} 166 L${34 + i * 59} 197`} fill="none" stroke="#65939a" strokeWidth="1.4"/>
+      <text x={34 + i * 59} y="217" textAnchor="middle" fontSize="19" fontWeight="700">{1032-4*i}</text>
+    </g>)}
+    <g fontSize="23" textAnchor="middle" fontWeight="700">
+      <text x="36" y="104">H</text><text x="451" y="104">L</text>
+    </g>
+    <g fontSize="17" textAnchor="middle" fontWeight="700" fill="#14364a">
+      <circle cx="160" cy="94" r="4.5"/><text x="160" y="80">P</text>
+      <circle cx="373" cy="94" r="4.5"/><text x="373" y="80">Q</text>
+    </g>
+  </Diagram>;
+}
+
+function Circulation() {
+  return <Diagram title="Doorsnede van de luchtcirculatie tussen 30 graden zuiderbreedte en 30 graden noorderbreedte. Bij 0 graden gaat de pijl omhoog. Bovenin wijzen pijlen naar 30 graden, waar ze omlaag buigen. Dicht bij het aardoppervlak wijzen de pijlen terug naar 0 graden.">
+    <path d="M0 172H480V235H0Z" fill="#d2e2cc"/>
+    <path d="M25 172H455" stroke="#557763" strokeWidth="3"/>
+    <g fill="none" stroke="#126570" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M240 151V55M231 66L240 55L249 66"/>
+      <path d="M225 47H107Q80 47 80 75V143M71 131L80 143L89 131M158 39L148 47L158 55"/>
+      <path d="M255 47H373Q400 47 400 75V143M391 131L400 143L409 131M322 39L332 47L322 55"/>
+      <path d="M98 151H216M204 142L216 151L204 160"/>
+      <path d="M382 151H264M276 142L264 151L276 160"/>
+    </g>
+    <g fontSize="18" textAnchor="middle" fontWeight="700">
+      <text x="240" y="27">Luchtstroming op hoogte</text>
+      <text x="80" y="201">30° Z</text><text x="240" y="201">0° · evenaar</text><text x="400" y="201">30° N</text>
+    </g>
+    <text x="240" y="226" fontSize="16" textAnchor="middle">Aardoppervlak</text>
   </Diagram>;
 }
 
@@ -68,24 +117,11 @@ function OwnSource({ source }) {
     <path d="M55 56 105 177M87 56 137 177M119 56 169 177 M269 118 440 174M269 95 450 154M269 72 452 132" fill="none" stroke="#a76328" strokeWidth="4"/>
     <text x="74" y="158">68°</text><text x="377" y="163">18°</text><text x="105" y="210">Plaats A</text><text x="345" y="210">Plaats B</text>
   </Diagram>;
-  if (source === 'isobars') return <Diagram title="Schematische weerkaart. P ligt tussen dicht opeengepakte isobaren, Q tussen lijnen die verder uit elkaar liggen.">
-    <path d="M0 165C125 140 118 75 225 72S420 72 480 83V235H0Z" fill="#d2e2cc"/>
-    {[77,107,117,127,141,203,278,360].map((x,i) => <g key={x}>
-      <path d={`M${x} 34 Q${x+62} 112 ${x+6} 205`} fill="none" stroke="#468188" strokeWidth="2"/>
-      <text x={x+6} y={i%2 ? 226 : 213} textAnchor="middle" className="weer-month">{1032-4*i}</text>
-    </g>)}
-    <text x="31" y="103">H</text><text x="444" y="103">L</text>
-    <circle cx="158" cy="111" r="5" fill="#14364a"/><text x="149" y="93">P</text>
-    <circle cx="330" cy="112" r="5" fill="#14364a"/><text x="322" y="95">Q</text>
-    <text x="14" y="226">hPa</text>
-  </Diagram>;
-  if (source === 'circulation' || source === 'belts') return <Diagram title="Lucht stijgt rond de evenaar, stroomt op hoogte naar beide kanten, daalt rond 30 graden en stroomt aan het oppervlak terug.">
-    <path d="M70 165H415" stroke="#59836c" strokeWidth="5"/>
-    <g fill="#17636c" fontSize="30" textAnchor="middle"><text x="240" y="132">↑</text><text x="94" y="132">↓</text><text x="386" y="132">↓</text>
-    <text x="161" y="87">←</text><text x="313" y="87">→</text><text x="161" y="156">→</text><text x="313" y="156">←</text></g>
-    <path d="M94 111V60H386V110M240 60V112" fill="none" stroke="#17636c" strokeWidth="2"/>
-    <text x="94" y="196" textAnchor="middle">30° Z</text><text x="240" y="196" textAnchor="middle">0° · evenaar</text><text x="386" y="196" textAnchor="middle">30° N</text>
-  </Diagram>;
+  if (source === 'isobars') return <>
+    <Isobars/>
+    <p>Luchtdruk in hPa, met 4 hPa verschil tussen twee opeenvolgende isobaren. H = hoge druk, L = lage druk.</p>
+  </>;
+  if (source === 'circulation' || source === 'belts') return <Circulation/>;
   const facts = {
     observations: [['Vandaag om 14.00 uur', 'Mist, 8 °C'], ['Normalen over 1991–2020', 'In maart gemiddeld 7 °C']],
     stations: [['Dalstation · 200 m', '18 °C'], ['Bergstation · 2.200 m', '6 °C']],
@@ -103,7 +139,7 @@ export default function Source({ question }) {
     <h3>{title}</h3>
     {ce ? <>
       {ce.number === 3 && <p>Het weerbericht (bron 2) meldt windstoten van 100–115 km/u aan de kust en tot 90 km/u verder landinwaarts.</p>}
-      <iframe title={title} src={`${exam}#page=${ce.pages.at(-1)}&view=FitH`} loading="lazy"/>
+      <iframe title={title} src={`${exam}#page=${ce.pages.at(-1)}&view=FitH&toolbar=0&navpanes=0`} loading="lazy"/>
       {ce.pages.map(page => <div key={page}>
         <a href={`${exam}#page=${page}`} target="_blank" rel="noreferrer">Open originele bronpagina {page} ↗</a>
       </div>)}

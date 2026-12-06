@@ -26,6 +26,35 @@ function learnerView(student, assignment, row) {
   };
 }
 
+async function reviewOpenAnswers(store, row) {
+  if (!store.review) return row;
+  const items = questionsForAttempt(row).filter(q => row.marks[q.id] === null);
+  const reviews = (await Promise.all(items.map(async q => {
+    try {
+      const review = await store.review(q, row.answers[q.id]);
+      return review ? [q.id, review] : null;
+    } catch (error) {
+      console.error('Weather test AI review failed.', error.message);
+      return null;
+    }
+  }))).filter(Boolean);
+  if (!reviews.length) return row;
+
+  for (let retry = 0; retry < 2; retry++) {
+    const current = await store.read(row.student_id, row.class_id);
+    const pending = reviews.filter(([id]) => current?.marks[id] === null);
+    if (!pending.length) return current ?? row;
+    const marks = { ...current.marks };
+    for (const [id, review] of pending) marks[id] = review.points;
+    try {
+      return await store.update(current, { marks, ai_reviews: { ...current.ai_reviews, ...Object.fromEntries(pending) } });
+    } catch (error) {
+      if (error.status !== 409) throw error;
+    }
+  }
+  return await store.read(row.student_id, row.class_id) ?? row;
+}
+
 export function makeHandler(store) {
   return async request => {
     if (request.method === 'OPTIONS') return new Response(null, { headers });
@@ -54,7 +83,9 @@ export function makeHandler(store) {
             throw fail(400, 'Het aantal punten valt buiten het correctiemodel.');
           }
           if (body.revision !== row.revision) throw fail(409, 'Er is een nieuwere versie. Vernieuw het overzicht.');
-          await store.update(row, { marks: { ...row.marks, [question.id]: body.points } });
+          const aiReviews = { ...row.ai_reviews };
+          delete aiReviews[question.id];
+          await store.update(row, { marks: { ...row.marks, [question.id]: body.points }, ai_reviews: aiReviews });
           return send({ saved: true });
         }
         const { students, rows } = await store.dashboard(body.classId);
@@ -124,7 +155,15 @@ export function makeHandler(store) {
         default:
           throw fail(400, 'Onbekende actie.');
       }
-      return send(learnerView(student, assignment, await store.update(row, patch)));
+      row = await store.update(row, patch);
+      if (action === 'submit') {
+        try {
+          row = await reviewOpenAnswers(store, row);
+        } catch {
+          console.error('Weather test could not save the AI reviews.');
+        }
+      }
+      return send(learnerView(student, assignment, row));
     } catch (error) {
       if (!error.status) console.error('Weather test database request failed.');
       return send({ error: error.status ? error.message : 'De opslag is tijdelijk niet bereikbaar.' }, error.status ?? 500);

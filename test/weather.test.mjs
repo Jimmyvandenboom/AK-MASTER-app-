@@ -26,7 +26,7 @@ test('deelpunten, blanco en open antwoorden', () => {
 test('het huiswerk kiest 8 unieke opdrachten op basis van gemiste doelen of verdieping', () => {
   const full = Object.fromEntries(questions.map(q => [q.id, q.points]));
   const low = Object.fromEntries(questions.map(q => [q.id, 0]));
-  const rain = { ...full, w6: 0, w11: 0 };
+  const rain = { ...full, w6: 0, 'w11-rain-type': 0 };
   const pressure = { ...full, w9: 0, w17: 0 };
   assert.deepEqual(selectHomework(full), extension.map(q => q.id));
   assert.equal(new Set(selectHomework(low)).size, 8);

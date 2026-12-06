@@ -37,7 +37,7 @@ export const questions = [
   open('w8', 'temperature', 'Plaats A en B krijgen evenveel uren zon. Leg met de invalshoeken uit waarom de bodem bij B minder sterk opwarmt.', ['B heeft een kleinere invalshoek / de stralen komen schuiner binnen.', 'Dezelfde energie wordt over meer oppervlak verspreid, dus er is minder energie per m².'], 'Bij B vallen de stralen schuiner in. Hun energie wordt daardoor over een groter oppervlak verspreid en elke m² warmt minder sterk op.', 'Het aantal zonuren is gelijk. Leg het verband tussen invalshoek, verlicht oppervlak en energie per m².', 'sun'),
   choice('w9', 'pressure', 'Waar verwacht je de meeste wind, bij P of Q? Kies ook de reden.', ['P, de isobaren liggen daar dichter bij elkaar.', 'Q, de isobaren liggen daar verder uit elkaar.', 'Q, de luchtdruk is daar lager.'], 0, 'Bij P is het drukverschil over dezelfde afstand groter. De absolute waarde van de luchtdruk bepaalt de windkracht niet.', 'isobars'),
   choice('w10', 'pressure', 'Welke richting zou lucht bij het aardoppervlak op bewegen als je draaiing van de aarde en wrijving wegdenkt?', ['Van L naar H', 'Over een isobaar zonder die te kruisen', 'Van H naar L'], 2, 'Het verschil in luchtdruk drijft lucht van hoge naar lage druk. In werkelijkheid buigt de wind af.', 'isobars'),
-  choice('w11', 'rain', 'Welke plaats heeft de grootste kans op stuwingsregen?', ['Oostdorp', 'Westdorp', 'Beide evenveel'], 1, 'Volg de pijl vanaf zee. De lucht moet eerst stijgen bij Westdorp. De andere kant is de lijzijde.', 'mountain'),
+  choice('w11-rain-type', 'rain', 'Welk soort neerslag valt aan de helling bij Westdorp?', ['Convectieneerslag (stijgingsregen)', 'Frontale neerslag', 'Stuwingsneerslag'], 2, 'Volg de pijl vanaf zee. De berg dwingt vochtige lucht omhoog. De lucht koelt af en waterdamp condenseert. Omdat het reliëf de lucht omhoog dwingt, is dit stuwingsneerslag.', 'mountain'),
   open('w12', 'rain', 'Leg in twee stappen uit waarom aan de westkant van deze berg wolken ontstaan.', ['Vochtige lucht wordt tegen de westhelling omhoog geduwd en koelt af.', 'De waterdamp condenseert tot waterdruppels.'], 'De vochtige zeelucht stijgt tegen de westhelling en koelt af. Bij voldoende afkoeling condenseert waterdamp tot wolkdruppels.', 'Noem zowel het afkoelen bij het stijgen als de overgang van damp naar druppeltjes.', 'mountain'),
   choice('w13', 'circulation', 'Waar past een zone met veel stijgende lucht en buien het best?', ['Bij 30° N', 'Bij 30° Z', 'Rond de evenaar'], 2, 'Bij 0° wijzen de pijlen omhoog. Daar stijgt sterk verwarmde, vaak vochtige lucht.', 'circulation'),
   choice('w14', 'circulation', 'Waarom liggen rond 30° breedte veel droge gebieden?', ['De lucht daalt, warmt op en wolken vormen moeilijk.', 'De lucht stijgt, koelt af en maakt wolken.', 'De zon staat er het hele jaar laag.'], 0, 'De neerwaartse pijlen bij 30° tonen dalende lucht. Dalende lucht warmt op en vormt moeilijk wolken.', 'circulation'),
@@ -51,11 +51,14 @@ export const questions = [
 
 // Previously submitted attempts retain the question their score was based on.
 const previousQuestionThree = input('w3', 'weather', 'Hoeveel jaar gebruikt men doorgaans voor een klimaatnormaal?', ['30', '30 jaar', 'dertig', 'dertig jaar'], 'Een klimaatnormaal gebruikt een periode van dertig jaar. Een week of seizoen zegt vooral iets over het weer in die periode.');
+const previousQuestionEleven = choice('w11', 'rain', 'Welke plaats heeft de grootste kans op stuwingsregen?', ['Oostdorp', 'Westdorp', 'Beide evenveel'], 1, 'Volg de pijl vanaf zee. De lucht moet eerst stijgen bij Westdorp. De andere kant is de lijzijde.', 'mountain');
 export function questionsForAttempt(row) {
-  if (row.submitted && Object.hasOwn(row.marks, 'w3')) {
-    return questions.map(q => q.id === 'w3-context' ? previousQuestionThree : q);
-  }
-  return questions;
+  if (!row.submitted) return questions;
+  return questions.map(q => {
+    if (q.id === 'w3-context' && Object.hasOwn(row.marks, 'w3')) return previousQuestionThree;
+    if (q.id === 'w11-rain-type' && Object.hasOwn(row.marks, 'w11')) return previousQuestionEleven;
+    return q;
+  });
 }
 
 const variants = {
