@@ -183,7 +183,7 @@ function Exercise({ data, isHomework, call, onExit }) {
       <div className="weer-question" key={q.id}>
         <Source question={q}/>
         <div>
-          <p className="weer-muted">{data.goals[q.goal]} · {q.points} {q.points === 1 ? 'punt' : 'punten'}</p>
+          <p className="weer-muted">{q.challenge ? 'Verdieping · ' : ''}{data.goals[q.goal]} · {q.points} {q.points === 1 ? 'punt' : 'punten'}</p>
           <h2 ref={heading} tabIndex={-1}>{q.text}</h2>
           <AnswerInput question={q} value={drafts[q.id] ?? answers[q.id]} onChange={change}/>
         </div>
@@ -272,7 +272,7 @@ function Student({ demo }) {
     {error && <p className="panel weer-card" role="alert">{error}</p>}
     {!data && (demo ? <section className="panel weer-card">
       <h2>Test de toets als leerling</h2>
-      <p>Maak alle 20 vragen, bekijk je automatische score en probeer het persoonlijke huiswerk. Deze proefronde komt niet in een klasoverzicht.</p>
+      <p>Maak alle 25 vragen, bekijk je automatische score en probeer het persoonlijke huiswerk. Deze proefronde komt niet in een klasoverzicht.</p>
       <button className="primary" disabled={busy} onClick={() => enroll('demo')}>Start proefronde</button>
     </section> : <StudentLogin onLogin={login} onEnroll={enroll} busy={busy}/>)}
     {data && <p className="weer-identity">{data.firstName} · {data.className}</p>}
@@ -384,7 +384,7 @@ function Teacher() {
         {dashboard && <>
           <p className="weer-muted">Het overzicht ververst elke 3 seconden.</p>
           {dashboard.students.map(({id, first_name, attempt}) => <details className="weer-review" key={id}>
-            <summary>{first_name} · {attempt ? `${attempt.submitted ? 'Ingeleverd' : 'Bezig'} · ${attempt.answered}/20 beantwoord` : 'Nog niet gestart'}
+            <summary>{first_name} · {attempt ? `${attempt.submitted ? 'Ingeleverd' : 'Bezig'} · ${attempt.answered}/${attempt.questionCount ?? 20} beantwoord` : 'Nog niet gestart'}
               {attempt?.submitted && ` · ${attempt.points}/${attempt.maximum} pt · ${attempt.pending} te beoordelen`}</summary>
             {attempt && <p>Huiswerk {attempt.homework_submitted ? 'ingeleverd' : attempt.homework_started ? 'gestart' : attempt.submitted ? 'staat klaar' : 'volgt na inleveren'}</p>}
             {attempt?.homework_submitted && <p><strong>Verbeterd antwoord</strong><br/>{attempt.improvement}</p>}
@@ -418,7 +418,7 @@ export default function WeatherTest({ teacher, demo }) {
     <div className="weer-shell">
       <section className="panel weer-hero">
         <div><span className="eyebrow">4 TL · Aardrijkskunde · De Geo H1</span><h1>{teacher ? 'Docentomgeving Weer en klimaat' : demo ? 'Proefstand Weer en klimaat' : 'Oefentoets Weer en klimaat'}</h1>
-          {!teacher && <p>20 vragen · richttijd 45 minuten</p>}
+          {!teacher && <p>25 vragen · richttijd 50–55 minuten</p>}
           <div className="weer-route-links">
             <a href={teacher || demo ? '#weer' : '#weer/docent'}>{teacher || demo ? 'Naar de klastoets' : 'Docentomgeving'}</a>
             {!demo && <a href="#weer/proefstand">Test als leerling</a>}

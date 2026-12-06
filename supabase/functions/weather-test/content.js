@@ -47,6 +47,22 @@ export const questions = [
   ce(open('w18', 'pressure', 'Welke van de twee weerkaarten past bij het weerbericht over zware windstoten? Onderbouw je keuze met de luchtdruklijnen bij Nederland.', ['Kaart 2 én dichter bij elkaar liggende isobaren bij Nederland (groot drukverschil over korte afstand).'], 'Weerkaart 2. Bij Nederland liggen de isobaren dicht bij elkaar, waardoor het er hard waait.', 'Vergelijk de afstand tussen de lijnen bij Nederland. Alleen het kaartnummer noemen levert geen punt op.'), 3, [2, 3], 'Bron 2 en 3 · Weerbericht en weerkaarten'),
   ce(choice('w19', 'charts', 'Koppel elke Spaanse stad aan de juiste klimaatgrafiek. De volgorde in elk antwoord is Córdoba, Murcia, Santander.', ['P, Q, R', 'P, R, Q', 'Q, P, R', 'Q, R, P'], 3, 'Santander ligt aan de noordkust en past bij de nattere grafiek P. Murcia ligt in het drogere zuidoosten en hoort bij R. Córdoba hoort bij Q.'), 5, [4], 'Bron 4 en 5 · Spanje en Portugal en klimaatgrafieken'),
   ce(choice('w20', 'temperature', 'Nome heeft een landklimaat en Barrow een toendraklimaat. Welke van de drie klimaatfactoren verklaart het verschil volgens de bronnen?', ['Geen van de drie', 'Alleen afstand tot zee', 'Hoogteligging en afstand tot zee', 'Alleen breedteligging', 'Breedteligging en afstand tot zee', 'Alle drie'], 3, 'Beide plaatsen liggen laag en aan zee. Barrow ligt verder naar het noorden, waar de zon gemiddeld lager staat.'), 10, [10], 'Bron 11 en 12 · Alaska en klimaatgrafieken'),
+  { ...choice('w21', 'pressure', 'Bij welke meetlijn verwacht je meer wind? Bereken eerst het luchtdrukverschil per 100 km.', ['Bij A: 8 hPa per 100 km, tegen 4 bij B.', 'Bij B: 12 hPa per 100 km, tegen 8 bij A.', 'Bij B: het totale drukverschil is daar groter.', 'Evenveel: de laagste druk is in beide gevallen 1000 hPa.'], 0,
+    'Bij A is het verschil 8 hPa over 100 km. Bij B is het 12 hPa over 300 km, dus 4 hPa per 100 km. Bij verder gelijke omstandigheden geeft de steilere drukgradiënt bij A meer wind.', 'pressureCase'), challenge: true },
+  { ...open('w22', 'rain', 'Voorspel welk dorp op dag 2 de meeste regen krijgt. Leg uit waarom de plaats met de meeste regen wisselt én waarom het aan de andere kant van de berg dan meestal droger is.',
+    ['Oostdorp: door de veranderde wind wordt vochtige lucht nu aan de oosthelling omhoog geduwd, koelt af en condenseert.', 'Aan de westkant daalt de lucht en warmt die op, waardoor wolken en neerslag minder makkelijk ontstaan.'],
+    'Op dag 2 krijgt Oostdorp de meeste regen. Vochtige oostenwind wordt tegen de oosthelling omhoog geduwd; de lucht koelt af en waterdamp condenseert. Aan de westkant daalt de lucht en warmt die op, waardoor het daar meestal droger blijft.',
+    'Begin bij de nieuwe windrichting. Beschrijf daarna wat met de temperatuur en condensatie aan beide kanten gebeurt.', 'mountainSwitch'), challenge: true },
+  { ...choice('w23', 'temperature', 'Het hoogtestation is 5,0 °C koeler dan het kuststation. Gebruik de afgesproken afkoeling met hoogte. Welke conclusie is het best onderbouwd?',
+    ['Hoogte verklaart 3,6 °C; de overige 1,4 °C moet door de zee komen.', 'Hoogte verklaart 5,0 °C: er is geen andere verklaring nodig.', 'Hoogte verklaart naar schatting 3,6 °C; de bron toont niet waardoor de overige 1,4 °C komt.', 'Hoogte verklaart 4,2 °C, want het bergstation ligt op 700 m.'], 2,
+    'Het hoogteverschil is 600 m, niet 700 m. Volgens het model is 6 × 0,6 = 3,6 °C toe te schrijven aan hoogte. Het resterende verschil is 1,4 °C. Uit één vergelijking weet je niet of dat door zee, wind, bewolking of iets anders komt.', 'altitudeCase'), challenge: true },
+  { ...open('w24', 'circulation', 'Verklaar waarom station K in juli veel natter is dan in januari. Gebruik de ligging van de tropische regenzone in beide maanden én leg uit hoe daar regen ontstaat.',
+    ['In juli ligt de tropische zone met stijgende lucht bij K; in januari ligt deze zone ten zuiden van K.', 'Warme vochtige lucht stijgt, koelt af en condenseert, waardoor regen ontstaat.'],
+    'In juli ligt de zone rond 12° N, dicht bij K op 10° N. Dan stijgt daar warme vochtige lucht, die afkoelt en condenseert. In januari ligt de zone rond 8° Z en dus ver van K.',
+    'Vergelijk eerst de breedtegraden. Leg daarna uit wat er met de vochtige lucht gebeurt wanneer zij opstijgt.', 'seasonalBelt'), challenge: true },
+  { ...choice('w25', 'charts', 'Beide plaatsen hebben jaarlijks evenveel neerslag. Welke plaats heeft het grootste risico op een watertekort in de warmste periode? Gebruik zowel de temperatuur als de verdeling van de neerslag.',
+    ['Plaats B: daar valt in alle maanden regen, waardoor in warme maanden meer water verdampt.', 'Plaats A: het grootste deel van de regen valt als het koeler is en in de warme maanden valt weinig regen.', 'Beide plaatsen: het jaartotaal is gelijk, dus het watertekort is ook gelijk.', 'Plaats B: het gemiddelde in de warme periode is daar hoger.'], 1,
+    'Plaats A krijgt in de warme helft gemiddeld 10 mm per maand, tegenover 50 mm bij B. Bij A is het dan ook warmer, waardoor er meer kans op verdamping is. Het gelijke jaartotaal verbergt het seizoensverschil.', 'seasonalRain'), challenge: true },
 ];
 
 // Previously submitted attempts retain the question their score was based on.
@@ -54,7 +70,8 @@ const previousQuestionThree = input('w3', 'weather', 'Hoeveel jaar gebruikt men 
 const previousQuestionEleven = choice('w11', 'rain', 'Welke plaats heeft de grootste kans op stuwingsregen?', ['Oostdorp', 'Westdorp', 'Beide evenveel'], 1, 'Volg de pijl vanaf zee. De lucht moet eerst stijgen bij Westdorp. De andere kant is de lijzijde.', 'mountain');
 export function questionsForAttempt(row) {
   if (!row.submitted) return questions;
-  return questions.map(q => {
+  const version = Object.hasOwn(row.marks, 'w21') ? questions : questions.slice(0, 20);
+  return version.map(q => {
     if (q.id === 'w3-context' && Object.hasOwn(row.marks, 'w3')) return previousQuestionThree;
     if (q.id === 'w11-rain-type' && Object.hasOwn(row.marks, 'w11')) return previousQuestionEleven;
     return q;

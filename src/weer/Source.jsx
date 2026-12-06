@@ -9,6 +9,11 @@ const titles = {
   climate: 'Klimaatgrafieken van Duinwijk en Landerd', island: 'Klimaatgrafiek van Eiland V',
   observations: 'Meetkaart van het weerstation', stations: 'Twee stations op dezelfde breedte',
   harbor: 'Meetkaart van de haven',
+  pressureCase: 'Luchtdruk langs twee meetlijnen',
+  mountainSwitch: 'Dezelfde berg, andere wind',
+  altitudeCase: 'Gelijktijdige metingen op twee hoogtes',
+  seasonalBelt: 'De tropische regenzone verschuift',
+  seasonalRain: 'Neerslag en temperatuur per halfjaar',
 };
 
 function Diagram({ title, children }) {
@@ -125,6 +130,11 @@ function OwnSource({ source }) {
   const facts = {
     observations: [['Vandaag om 14.00 uur', 'Mist, 8 °C'], ['Normalen over 1991–2020', 'In maart gemiddeld 7 °C']],
     stations: [['Dalstation · 200 m', '18 °C'], ['Bergstation · 2.200 m', '6 °C']],
+    pressureCase: [['Meetlijn A', '1008 → 1000 hPa over 100 km'], ['Meetlijn B', '1012 → 1000 hPa over 300 km'], ['Vergelijking', 'De overige omstandigheden zijn gelijk.']],
+    mountainSwitch: [['Ligging', 'Westdorp en Oostdorp liggen aan weerszijden van dezelfde berg. Aan beide kanten ligt zee.'], ['Dag 1', 'Vochtige wind uit het westen; de meeste regen valt in Westdorp.'], ['Dag 2', 'Even vochtige wind uit het oosten.']],
+    altitudeCase: [['Kuststation', '100 m boven zeeniveau · 18,0 °C'], ['Hoogtestation landinwaarts', '700 m boven zeeniveau · 13,0 °C'], ['Rekenregel voor deze opdracht', 'Per 100 m hoger wordt het gemiddeld 0,6 °C kouder.']],
+    seasonalBelt: [['Station K', '10° noorderbreedte'], ['Januari', 'Regengordel rond 8° zuiderbreedte · 12 mm regen bij K'], ['Juli', 'Regengordel rond 12° noorderbreedte · 180 mm regen bij K']],
+    seasonalRain: [['Plaats A · koel halfjaar', '10 °C · 90 mm per maand'], ['Plaats A · warm halfjaar', '27 °C · 10 mm per maand'], ['Plaats B · koel halfjaar', '12 °C · 50 mm per maand'], ['Plaats B · warm halfjaar', '22 °C · 50 mm per maand']],
     harbor: [['Monding', 'Isobaren dicht bij elkaar'], ['Woonwijk', 'Isobaren verder uit elkaar'], ['H', '1024 hPa'], ['L', '996 hPa']],
   };
   return <dl className="weer-facts">{facts[source]?.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>;

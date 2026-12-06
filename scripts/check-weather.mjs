@@ -72,7 +72,7 @@ async function loginStudent(page, student) {
   await page.getByLabel('Klascode').fill('klas4');
   await button(page, 'Open klastoets').click();
   await button(page, 'Start toets').click();
-  await page.getByText('0 van 20 beantwoord', { exact: true }).waitFor();
+  await page.getByText('0 van 25 beantwoord', { exact: true }).waitFor();
 }
 
 async function invoke(action, payload, bearer = '') {
@@ -109,9 +109,9 @@ try {
   await button(learner, 'Volgende').click();
   await learner.getByRole('radio', { name: 'Het weer', exact: true }).check();
   await learner.getByText('Centraal opgeslagen', { exact: true }).waitFor();
-  await teacher.getByText('Fictieve Noor · Bezig · 2/20 beantwoord').waitFor();
+  await teacher.getByText('Fictieve Noor · Bezig · 2/25 beantwoord').waitFor();
   await learner.reload();
-  await learner.getByText('2 van 20 beantwoord', { exact: true }).waitFor();
+  await learner.getByText('2 van 25 beantwoord', { exact: true }).waitFor();
   await question(learner, 1);
   assert.equal(await learner.getByLabel('Weerelement 3').inputValue(), 'neerslag');
   await question(learner, 9);
@@ -143,7 +143,7 @@ try {
   await teacher.locator('summary').filter({ hasText: 'Fictieve Noor · Ingeleverd' }).click();
   await teacher.getByLabel('Punten voor dit antwoord').selectOption('2');
   await button(teacher, 'Sla beoordeling op').click();
-  await teacher.getByText('Fictieve Noor · Ingeleverd · 3/20 beantwoord · 5/26 pt · 0 te beoordelen').waitFor();
+  await teacher.getByText('Fictieve Noor · Ingeleverd · 3/25 beantwoord · 5/33 pt · 0 te beoordelen').waitFor();
   await button(learner, 'Vernieuw score').click();
   await learner.getByRole('heading', { name: 'Definitief resultaat' }).waitFor();
   await button(learner, 'Open persoonlijk huiswerk').click();
@@ -199,13 +199,17 @@ try {
   await demo.getByLabel('Weerelement 1').fill('wind');
   await button(demo, 'Volgende').click();
   await demo.reload();
-  await demo.getByText('1 van 20 beantwoord', { exact: true }).waitFor();
+  await demo.getByText('1 van 25 beantwoord', { exact: true }).waitFor();
   await question(demo, 8);
   await demo.getByLabel('Jouw antwoord').fill('De stralen vallen schuiner.');
+  await question(demo, 25);
+  await demo.getByRole('heading', { name: 'Neerslag en temperatuur per halfjaar' }).waitFor();
+  await demo.getByRole('radio', { name: questions[24].answer, exact: true }).check();
   await button(demo, 'Naar inleveren').click();
   await button(demo, 'Lever toets in').click();
   await demo.getByRole('heading', { name: 'Resultaat proefronde' }).waitFor();
   assert.equal(rows.get(demoStudent.id).marks.w8, 1);
+  assert.equal(rows.get(demoStudent.id).marks.w25, 1);
   await demo.locator('summary').filter({ hasText: 'Vraag 8 · 1 / 2 punten' }).click();
   await demo.getByText('Feedback van AI', { exact: true }).waitFor();
   const classView = await invoke('dashboard', { classId: '4tl' }, 'teacher-session');

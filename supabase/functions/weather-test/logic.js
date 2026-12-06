@@ -56,6 +56,7 @@ export function summarize(row) {
   const items = questionsForAttempt(row);
   const marks = Object.values(row.marks);
   return {
+    questionCount: items.length,
     answered: items.filter(q => answered(row.answers[q.id])).length,
     pending: marks.filter(mark => mark === null).length,
     points: marks.reduce((sum, mark) => sum + (mark ?? 0), 0),

@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { extension, goals, homework, questions } from '../supabase/functions/weather-test/content.js';
 import { cleanAnswer, outcomes, score, selectHomework } from '../supabase/functions/weather-test/logic.js';
 
-test('20 vragen, 14 bronvragen, vier CE-bewerkingen en elk leerdoel automatisch toetsbaar', () => {
-  assert.equal(questions.length, 20);
+test('25 vragen, 19 bronvragen, vier CE-bewerkingen en elk leerdoel automatisch toetsbaar', () => {
+  assert.equal(questions.length, 25);
   assert.equal(questions.filter(q => q.ce).length, 4);
-  assert.equal(questions.filter(q => q.source).length, 14);
-  assert.equal(new Set(questions.map(q => q.id)).size, 20);
+  assert.equal(questions.filter(q => q.source).length, 19);
+  assert.equal(new Set(questions.map(q => q.id)).size, 25);
   assert.deepEqual(new Set(questions.filter(q => q.type !== 'open').map(q => q.goal)), new Set(Object.keys(goals)));
 });
 
@@ -57,4 +57,23 @@ test('vraag 3 vraagt om toepassing en oude antwoorden gelden alleen voor afgeron
   assert.equal(questionsForAttempt(submitted)[2].id, 'w3');
   assert.equal(summarize(submitted).answered, 1);
   assert.equal(summarize(submitted).automaticPoints, 1);
+});
+
+test('vijf nieuwe bronvragen en oude ingeleverde resultaten behouden hun maximum', async () => {
+  const { questionsForAttempt } = await import('../supabase/functions/weather-test/content.js');
+  const { summarize } = await import('../supabase/functions/weather-test/logic.js');
+  const challenge = questions.slice(20);
+  assert.equal(challenge.length, 5);
+  assert.ok(challenge.every(q => q.challenge && q.source && q.feedback));
+  for (const q of challenge) {
+    assert.equal(score(q, q.answer), q.type === 'open' ? null : 1);
+    assert.equal(score(q, ''), 0);
+  }
+  const attempt = { submitted: true, marks: { w20: 1 }, answers: {} };
+  assert.equal(questionsForAttempt(attempt).length, 20);
+  assert.equal(summarize(attempt).maximum, 26);
+  assert.equal(summarize(attempt).questionCount, 20);
+  const updated = { ...attempt, marks: { ...attempt.marks, w21: 0 } };
+  assert.equal(summarize(updated).maximum, 33);
+  assert.equal(summarize(updated).questionCount, 25);
 });
