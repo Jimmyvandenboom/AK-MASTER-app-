@@ -78,3 +78,4 @@
   .weer-hero:has(img) { grid-template-columns: 1fr 1fr; }
   .weer-question:has(.weer-source) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 }
+.weer-route-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }

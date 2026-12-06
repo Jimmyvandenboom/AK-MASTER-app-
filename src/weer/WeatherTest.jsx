@@ -4,7 +4,8 @@ import './weather.css';
 
 const base = 'https://lcixyqpuzvpfyrxyctxc.supabase.co';
 const publicKey = 'sb_publishable_idWdSnjZWZbV2etfvlXbhw_eJPaJ5mx';
-const studentKey = 'gfrq_token';
+const studentKey = 'ak-weather-token';
+const demoKey = 'ak-weather-demo-token';
 const assets = import.meta.env.BASE_URL;
 const hasAnswer = value => Array.isArray(value) ? value.some(hasAnswer) : Boolean(value?.trim());
 const display = value => Array.isArray(value) ? value.map(v => v || '—').join(' · ') : value || 'Geen antwoord';
@@ -20,18 +21,29 @@ async function api(action, payload = {}, token) {
   return result;
 }
 
-function StudentLogin({ onLogin, busy }) {
+function StudentLogin({ onLogin, onEnroll, busy }) {
   return <section className="panel weer-card">
     <h2>Open je klastoets</h2>
-    <p>Gebruik de persoonlijke herstelcode van je GFR Exam Quest-account. In dezelfde browser wordt je bestaande sessie automatisch herkend.</p>
+    <p>Vul je voornaam in en gebruik de klascode van je docent.</p>
     <form onSubmit={event => {
       event.preventDefault();
-      onLogin(new FormData(event.currentTarget).get('code').trim().toLowerCase());
+      const fields = new FormData(event.currentTarget);
+      onEnroll('enroll', { name: fields.get('name'), code: fields.get('code') });
     }}>
-      <label>Persoonlijke herstelcode<input name="code" required autoComplete="off" autoCapitalize="none" spellCheck={false} minLength={48} maxLength={48}/></label>
+      <label>Voornaam<input name="name" required maxLength={40} autoComplete="given-name"/></label>
+      <label>Klascode<input name="code" required maxLength={64} autoComplete="off" autoCapitalize="characters" spellCheck={false}/></label>
       <button className="primary" disabled={busy}>Open klastoets</button>
     </form>
-    <p>Heb je nog geen klasaccount? Meld je met je klascode aan bij <a href={`${assets}quest-5/`}>GFR Exam Quest</a> en bewaar daar je herstelcode.</p>
+    <details className="weer-review">
+      <summary>Verdergaan met een persoonlijke toetscode</summary>
+      <form onSubmit={event => {
+        event.preventDefault();
+        onLogin(new FormData(event.currentTarget).get('code').trim().toLowerCase());
+      }}>
+        <label>Persoonlijke toetscode<input name="code" required autoComplete="off" autoCapitalize="none" spellCheck={false} minLength={48} maxLength={48}/></label>
+        <button className="secondary" disabled={busy}>Hervat klastoets</button>
+      </form>
+    </details>
   </section>;
 }
 
@@ -186,13 +198,13 @@ function Exercise({ data, isHomework, call, onExit }) {
   </section>;
 }
 
-function Review({ questions, attempt, homework = false }) {
+function Review({ questions, attempt, homework = false, demo = false }) {
   const answers = homework ? attempt.homework_answers : attempt.answers;
   const marks = homework ? attempt.homework_marks : attempt.marks;
   return <section className="panel weer-card">
     <h2>{homework ? 'Huiswerk terugkijken' : 'Toets terugkijken'}</h2>
     {questions.map((q, i) => <details className="weer-review" key={q.id}>
-      <summary>Vraag {i+1} · {marks[q.id] === null ? 'Wacht op docent' : `${marks[q.id]} / ${q.points} punten`}</summary>
+      <summary>Vraag {i+1} · {marks[q.id] === null ? (demo ? 'Vergelijk met het modelantwoord' : 'Wacht op docent') : `${marks[q.id]} / ${q.points} punten`}</summary>
       <div className="weer-question">
         <Source question={q}/>
         <div>
@@ -207,8 +219,9 @@ function Review({ questions, attempt, homework = false }) {
   </section>;
 }
 
-function Student() {
-  const [token, setToken] = useState(() => localStorage.getItem(studentKey) ?? '');
+function Student({ demo }) {
+  const key = demo ? demoKey : studentKey;
+  const [token, setToken] = useState(() => localStorage.getItem(key) ?? '');
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(Boolean(token));
   const [error, setError] = useState('');
@@ -219,13 +232,26 @@ function Student() {
     setError('');
     try {
       const result = await api('view', { token: next });
-      localStorage.setItem(studentKey, next);
+      if (result.demo !== demo) throw new Error('Gebruik deze code bij de juiste toetsroute.');
+      localStorage.setItem(key, next);
       setToken(next);
       setData(result);
     } catch (problem) { setError(problem.message); }
     finally { setBusy(false); }
   }
   useEffect(() => { if (token) login(token); }, []);
+  async function enroll(action, payload) {
+    setBusy(true);
+    setError('');
+    try {
+      const result = await api(action, payload);
+      localStorage.setItem(key, result.token);
+      setToken(result.token);
+      setData(result);
+      setMode('test');
+    } catch (problem) { setError(problem.message); }
+    finally { setBusy(false); }
+  }
   async function call(action, payload) {
     const result = await api(action, { ...payload, token });
     setData(result);
@@ -242,24 +268,29 @@ function Student() {
 
   return <>
     {error && <p className="panel weer-card" role="alert">{error}</p>}
-    {!data && <StudentLogin onLogin={login} busy={busy}/>}
+    {!data && (demo ? <section className="panel weer-card">
+      <h2>Test de toets als leerling</h2>
+      <p>Maak alle 20 vragen, bekijk je automatische score en probeer het persoonlijke huiswerk. Deze proefronde komt niet in een klasoverzicht.</p>
+      <button className="primary" disabled={busy} onClick={() => enroll('demo')}>Start proefronde</button>
+    </section> : <StudentLogin onLogin={login} onEnroll={enroll} busy={busy}/>)}
     {data && <p className="weer-identity">{data.firstName} · {data.className}</p>}
     {data && !data.available && <section className="panel weer-card"><h2>De toets is nog niet geopend voor jouw klas</h2><button className="primary" onClick={() => login(token)}>Controleer opnieuw</button></section>}
     {data?.available && !attempt && <section className="panel weer-card"><h2>Start jouw klastoets</h2><p>Je kunt vragen overslaan en later aanvullen. Je antwoorden worden tussentijds opgeslagen.</p><button className="primary" disabled={busy} onClick={() => run('start')}>Start toets</button></section>}
     {attempt && !attempt.submitted && <Exercise data={data} call={call}/>}
     {attempt?.submitted && mode === 'test' && <>
       <section className="panel weer-card">
-        <h2>{attempt.pending ? 'Voorlopig resultaat' : 'Definitief resultaat'}</h2>
+        <h2>{demo ? 'Resultaat proefronde' : attempt.pending ? 'Voorlopig resultaat' : 'Definitief resultaat'}</h2>
         <p>Automatisch nagekeken <strong>{attempt.automaticPoints} / {attempt.automaticMaximum} punten</strong></p>
-        <p>Totaal <strong>{attempt.points} / {attempt.maximum} punten</strong>{attempt.pending > 0 && ` · ${attempt.pending} open ${attempt.pending === 1 ? 'antwoord wacht' : 'antwoorden wachten'} op beoordeling`}</p>
-        <button className="secondary weer-light" disabled={busy} onClick={() => run('view')}>Vernieuw score</button>
+        {demo ? <p>Vergelijk open antwoorden zelf met het modelantwoord onderaan.</p> : <p>Totaal <strong>{attempt.points} / {attempt.maximum} punten</strong>{attempt.pending > 0 && ` · ${attempt.pending} open ${attempt.pending === 1 ? 'antwoord wacht' : 'antwoorden wachten'} op beoordeling`}</p>}
+        {demo ? <button className="secondary weer-light" disabled={busy} onClick={() => enroll('demo')}>Start nieuwe proefronde</button>
+          : <button className="secondary weer-light" disabled={busy} onClick={() => run('view')}>Vernieuw score</button>}
       </section>
       <section className="panel weer-card">
         <h2>Persoonlijk huiswerk · ongeveer 30 minuten</h2>
         <ol><li>Kijk je toets 5 minuten terug.</li><li>Maak 8 nieuwe vragen in ongeveer 20 minuten.</li><li>Verbeter in 5 minuten één lastig antwoord.</li></ol>
         <button className="primary" onClick={() => setMode('home')}>{attempt.homework_submitted ? 'Bekijk huiswerkresultaat' : attempt.homework_started ? 'Ga verder met huiswerk' : 'Open persoonlijk huiswerk'}</button>
       </section>
-      <Review questions={data.questions} attempt={attempt}/>
+      <Review questions={data.questions} attempt={attempt} demo={demo}/>
     </>}
     {attempt?.submitted && mode === 'home' && (!attempt.homework_started ? <section className="panel weer-card">
       <h2>Persoonlijk huiswerk</h2><p>Je versie is opgeslagen. Kijk zo nodig eerst nog eens terug naar je toets.</p>
@@ -271,7 +302,12 @@ function Student() {
         <button className="secondary weer-light" onClick={() => setMode('test')}>Toets terugkijken</button>
       </section><Review questions={data.homework} attempt={attempt} homework/>
     </> : <Exercise key="homework" data={data} isHomework call={call} onExit={() => setMode('test')}/>)}
-    {data && !attempt && <button className="secondary weer-light" onClick={() => { setData(null); setToken(''); localStorage.removeItem(studentKey); }}>Andere klasaccount openen</button>}
+    {data && !demo && <details className="panel weer-card">
+      <summary>Jouw persoonlijke toetscode</summary>
+      <p>Bewaar deze code privé. Je kunt er op een ander apparaat je toets mee hervatten.</p>
+      <input readOnly aria-label="Jouw persoonlijke toetscode" value={token} onFocus={event => event.currentTarget.select()}/>
+    </details>}
+    {data && !attempt && !demo && <button className="secondary weer-light" onClick={() => { setData(null); setToken(''); localStorage.removeItem(key); }}>Andere klasaccount openen</button>}
   </>;
 }
 
@@ -374,16 +410,19 @@ function Teacher() {
   </>;
 }
 
-export default function WeatherTest({ teacher }) {
+export default function WeatherTest({ teacher, demo }) {
   return <div className="weer-app">
     <div className="weer-shell">
       <section className="panel weer-hero">
-        <div><span className="eyebrow">4 TL · Aardrijkskunde · De Geo H1</span><h1>{teacher ? 'Docentomgeving Weer en klimaat' : 'Oefentoets Weer en klimaat'}</h1>
+        <div><span className="eyebrow">4 TL · Aardrijkskunde · De Geo H1</span><h1>{teacher ? 'Docentomgeving Weer en klimaat' : demo ? 'Proefstand Weer en klimaat' : 'Oefentoets Weer en klimaat'}</h1>
           {!teacher && <p>20 vragen · richttijd 45 minuten</p>}
-          <a href={teacher ? '#weer' : '#weer/docent'}>{teacher ? 'Leerlingroute' : 'Docentomgeving'}</a></div>
+          <div className="weer-route-links">
+            <a href={teacher || demo ? '#weer' : '#weer/docent'}>{teacher || demo ? 'Naar de klastoets' : 'Docentomgeving'}</a>
+            {!demo && <a href="#weer/proefstand">Test als leerling</a>}
+          </div></div>
         {!teacher && <img src={`${assets}weer/kuststad.webp`} alt="Isometrische kuststad met duinen en een weerstation"/>}
       </section>
-      {teacher ? <Teacher/> : <Student/>}
+      {teacher ? <Teacher/> : <Student key={demo ? 'demo' : 'class'} demo={demo}/>}
     </div>
   </div>;
 }

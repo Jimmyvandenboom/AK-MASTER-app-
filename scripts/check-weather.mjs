@@ -11,8 +11,10 @@ const students = [
 ];
 let owner = '';
 const rows = new Map();
+const demoStudent = { id: 'demo', classId: null, firstName: 'Testleerling', className: 'Proefstand', token: 'd'.repeat(48) };
 const handler = makeHandler({
-  student: token => students.find(student => student.token === token),
+  enroll: (name, code) => code === null ? demoStudent.token : code === 'KLAS4' && owner && students.find(s => s.firstName === name)?.token,
+  student: token => [...students, demoStudent].find(student => student.token === token),
   teacher: jwt => ({ 'teacher-session': 'teacher', 'other-session': 'other' })[jwt],
   classes: () => [{ id: '4tl', label: '4 TL (test)', active: Boolean(owner) }],
   activate: teacher => { owner = teacher; },
@@ -34,7 +36,7 @@ const handler = makeHandler({
     rows.set(previous.student_id, next);
     return next;
   },
-  dashboard: () => ({ students: students.map(s => ({ id: s.id, first_name: s.firstName })), rows: [...rows.values()] }),
+  dashboard: () => ({ students: students.map(s => ({ id: s.id, first_name: s.firstName })), rows: [...rows.values()].filter(row => row.class_id === '4tl') }),
 });
 
 const root = 'http://127.0.0.1:4179/AK-MASTER-app-/';
@@ -63,7 +65,8 @@ const question = (page, n) => page.getByRole('button', { name: new RegExp(`^Vraa
 
 async function loginStudent(page, student) {
   await page.goto(root + '#weer');
-  await page.getByLabel('Persoonlijke herstelcode').fill(student.token);
+  await page.getByLabel('Voornaam').fill(student.firstName);
+  await page.getByLabel('Klascode').fill('klas4');
   await button(page, 'Open klastoets').click();
   await button(page, 'Start toets').click();
   await page.getByText('0 van 20 beantwoord', { exact: true }).waitFor();
@@ -179,6 +182,23 @@ try {
   await mobile.goto(root + '#weer/docent');
   await mobile.getByRole('heading', { name: 'Docentlogin' }).waitFor();
   assert.equal(await mobile.getByRole('heading', { name: 'Klasoverzicht' }).count(), 0);
+  const demo = await session();
+  await demo.goto(root + '#weer/proefstand');
+  await button(demo, 'Start proefronde').click();
+  await demo.getByLabel('Weerelement 1').fill('wind');
+  await button(demo, 'Volgende').click();
+  await demo.reload();
+  await demo.getByText('1 van 20 beantwoord', { exact: true }).waitFor();
+  await question(demo, 8);
+  await demo.getByLabel('Jouw antwoord').fill('De stralen vallen schuiner.');
+  await button(demo, 'Naar inleveren').click();
+  await button(demo, 'Lever toets in').click();
+  await demo.getByRole('heading', { name: 'Resultaat proefronde' }).waitFor();
+  const classView = await invoke('dashboard', { classId: '4tl' }, 'teacher-session');
+  assert.ok((await classView.json()).students.every(student => student.id !== demoStudent.id));
+  await demo.getByRole('link', { name: 'Naar de klastoets' }).click();
+  await demo.getByLabel('Klascode').waitFor();
+  assert.equal((await invoke('enroll', {name:'Test', code:'onbekend'})).status, 403);
   console.log('Weer: routes, voortgang, reload, nakijken, huiswerkvarianten, rollen, toetsenbord en iPhone-viewport gecontroleerd met fictieve sessies.');
 } finally {
   await browser?.close();

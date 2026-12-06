@@ -19,7 +19,7 @@ const find = (items, id) => {
 
 function learnerView(student, assignment, row) {
   return {
-    className: student.className, firstName: student.firstName, available: Boolean(assignment), goals,
+    className: student.className, firstName: student.firstName, available: Boolean(assignment), demo: student.classId === null, goals,
     attempt: row ? { ...row, ...summarize(row) } : null,
     questions: row ? present(questions, row.submitted) : [],
     homework: row?.submitted ? present(homeworkQuestions(row.homework_ids), row.homework_submitted) : [],
@@ -68,9 +68,19 @@ export function makeHandler(store) {
           open: present(questions.filter(q => q.type === 'open'), true),
         });
       }
+      if (action === 'enroll' || action === 'demo') {
+        const name = action === 'demo' ? 'Testleerling' : String(body.name ?? '').trim().slice(0, 40);
+        const code = action === 'demo' ? null : String(body.code ?? '').trim().toUpperCase().slice(0, 64);
+        if (!name || code === '') throw fail(400, 'Vul je voornaam en klascode in.');
+        const token = await store.enroll(name, code);
+        if (!token) throw fail(403, 'Deze klascode is onbekend of de toets staat nog niet open.');
+        const student = await store.student(token);
+        const row = action === 'demo' ? await store.start(student) : null;
+        return send({ ...learnerView(student, true, row), token });
+      }
       const student = await store.student(body.token);
-      if (!student) throw fail(401, 'Sessie onbekend. Gebruik je persoonlijke herstelcode van GFR Exam Quest.');
-      const assignment = await store.assignment(student.classId);
+      if (!student) throw fail(401, 'Sessie onbekend. Gebruik je persoonlijke toetscode.');
+      const assignment = student.classId === null || await store.assignment(student.classId);
       if (!assignment) return send(learnerView(student, null, null));
       let row = await store.read(student.id, student.classId);
       if (action === 'start' && !row) row = await store.start(student);
